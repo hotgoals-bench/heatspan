@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "heatspan"
+version = "1.2.0"
+description = "Thermal accounting for windows of work: exposure, rainflow cycling, conserving allocation, cost per successful unit"
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.21"]
+
+[project.optional-dependencies]
+test = ["pytest", "hypothesis", "rainflow"]
+
+[project.scripts]
+heatspan = "heatspan.cli:main"
+
+[tool.setuptools]
+packages = ["heatspan"]

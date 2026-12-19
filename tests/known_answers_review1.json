@@ -1,0 +1,15 @@
+{
+  "version": "review-1",
+  "scope": "Synthetic specification examples. Map each to a unit test. These are not campaign data or a production bundle.",
+  "defaults": {"time_unit":"s","temperature_unit":"degC","R0":10,"m":2,"range_floor":5,"residue":"half","nodes":"piece endpoints shared for support only","allocation":"first level crossing along linear legs"},
+  "cases": [
+    {"id":"stale-zone","layer":"proposed fresh-in-cell mode","edges":[0,1,2],"samples_time_zone_temp":[[0.1,"cpu",90],[0.2,"gpu",60],[1.1,"gpu",62]],"expect":{"hottest":[90,62],"second_cell_missing_zones":["cpu"],"second_cell_degraded":true}},
+    {"id":"split-rise","layer":"node accounting","nodes":[[0,50],[1,60],[2,70]],"pieces":[["goal1",0,1],["goal2",1,2]],"expect":{"continuous":2,"independent_all":1,"independent_goals":1,"reset":1,"omitted":0,"allocated_goals":[1,1],"residual":0}},
+    {"id":"same-rise-with-pause","layer":"node accounting","nodes":[[0,50],[1,60],[2,70]],"pieces":[["goal1",0,1],["pause",1,2]],"expect":{"continuous":2,"independent_all":1,"independent_goals":0.5,"reset":1,"omitted":0.5,"allocated_goals":[1],"residual":1}},
+    {"id":"floor-after-split","layer":"node accounting","nodes":[[0,50],[1,54],[2,58]],"pieces":[["goal1",0,1],["goal2",1,2]],"expect":{"continuous":0.32,"independent_all":0,"independent_goals":0,"reset":0.32,"omitted":0,"allocated_goals":[0.16,0.16],"residual":0}},
+    {"id":"no-bridge","layer":"rainflow","valid_stretches":[[[0,50],[1,60]],[[8,90],[9,80]]],"expect":{"continuous":1,"weighted_half_cycle_contributions":[0.5,0.5],"gap_has_known_cost":false}},
+    {"id":"failed-session","layer":"eligible pooled accounts","columns":["duration_s","judged","successes","exposure_eq_s","cycling_eq_cycles"],"sessions":[[600,2,0,30,2],[1200,3,2,60,4]],"expect":{"first_session_TESG":null,"first_session_reason":"zero_successes","pooled_TESG":45,"pooled_TCSG":3,"successes_per_hour":4,"success_rate":0.4}},
+    {"id":"paired-draw","layer":"paired resampling","columns":["block","A","B"],"rows":[["u",1,3],["v",10,12],["w",50,52]],"draw_size":3,"expect":{"all_ordered_draws_with_replacement":27,"mean_paired_B_minus_A_every_draw":2}},
+    {"id":"rate-tradeoff","layer":"schedule decision","columns":["exposure_eq_s_per_hour","cycling_eq_cycles_per_hour","successful_goals_per_hour"],"A":[120,24,12],"B":[75,12,6],"expect":{"TESG_A":10,"TESG_B":12.5,"TCSG_A":2,"TCSG_B":2,"B_improves_exposure_per_success":false,"cycling_per_success_tied":true}}
+  ]
+}

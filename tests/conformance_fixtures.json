@@ -1,0 +1,212 @@
+[
+ {
+  "name": "constant",
+  "t": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "y": [
+   50,
+   50,
+   50,
+   50
+  ],
+  "windows": [
+   [
+    "g",
+    0,
+    3
+   ]
+  ],
+  "expect_total": 0,
+  "expect_alloc": {
+   "g": 0
+  },
+  "expect_residual": 0,
+  "note": "no change, no cycles"
+ },
+ {
+  "name": "paper_rise",
+  "t": [
+   0,
+   1,
+   2
+  ],
+  "y": [
+   50,
+   60,
+   80
+  ],
+  "windows": [
+   [
+    "g1",
+    0,
+    1
+   ],
+   [
+    "g2",
+    1,
+    2
+   ]
+  ],
+  "expect_total": 4.5,
+  "expect_alloc": {
+   "g1": 1.5,
+   "g2": 3.0
+  },
+  "expect_residual": 0,
+  "note": "one 30 C half cycle split 10:20 by levels; isolated counting would give 0.5+2=2.5"
+ },
+ {
+  "name": "identity",
+  "t": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "y": [
+   50,
+   70,
+   50,
+   70,
+   50
+  ],
+  "windows": [
+   [
+    "g",
+    0,
+    4
+   ]
+  ],
+  "expect_total": 8,
+  "expect_alloc": {
+   "g": 8
+  },
+  "expect_residual": 0,
+  "note": "four 20 C half cycles, one window owns all"
+ },
+ {
+  "name": "small",
+  "t": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "y": [
+   50,
+   53,
+   50,
+   53
+  ],
+  "windows": [
+   [
+    "g",
+    0,
+    3
+   ]
+  ],
+  "expect_total": 0,
+  "expect_alloc": {
+   "g": 0
+  },
+  "expect_residual": 0,
+  "note": "ranges under 5 C excluded"
+ },
+ {
+  "name": "cross_gap",
+  "t": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "y": [
+   50,
+   70,
+   70,
+   50
+  ],
+  "windows": [
+   [
+    "g",
+    0,
+    1
+   ]
+  ],
+  "expect_total": 4,
+  "expect_alloc": {
+   "g": 2
+  },
+  "expect_residual": 2,
+  "note": "rise in goal, fall in pause: half each, pause half is residual"
+ },
+ {
+  "name": "nested",
+  "t": [
+   0,
+   1,
+   2,
+   3,
+   4
+  ],
+  "y": [
+   50,
+   80,
+   60,
+   70,
+   50
+  ],
+  "windows": [
+   [
+    "g1",
+    0,
+    2
+   ],
+   [
+    "g2",
+    2,
+    4
+   ]
+  ],
+  "expect_total": 10,
+  "expect_alloc": {
+   "g1": 7.5,
+   "g2": 2.5
+  },
+  "expect_residual": 0,
+  "note": "inner 10 C full cycle (1) in g2; outer 30 C halves (4.5 each) split by first level crossing; inner wiggle not counted twice"
+ },
+ {
+  "name": "gap_split",
+  "t": [
+   0,
+   1,
+   5,
+   6
+  ],
+  "y": [
+   50,
+   70,
+   70,
+   50
+  ],
+  "windows": [
+   [
+    "g",
+    0,
+    6
+   ]
+  ],
+  "expect_total": 4,
+  "expect_alloc": {
+   "g": 4
+  },
+  "expect_residual": 0,
+  "note": "gap over 2 s splits the trace: two separate 20 C half cycles"
+ }
+]
