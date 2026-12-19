@@ -1,0 +1,786 @@
+{
+ "suite": "heatspan conformance",
+ "version": 1,
+ "units": {
+  "time": "s",
+  "temperature": "C",
+  "exposure": "equivalent s at T0",
+  "cycling": "equivalent cycles"
+ },
+ "tolerance_default": {
+  "relative": 1e-09,
+  "absolute": 1e-12
+ },
+ "trace_cases": [
+  {
+   "id": "constant",
+   "tests": "no change gives no cycles",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2,
+     3
+    ],
+    "y": [
+     50,
+     50,
+     50,
+     50
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     3,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 0,
+    "allocated": {
+     "g": 0
+    },
+    "residual": 0
+   },
+   "derivation": ""
+  },
+  {
+   "id": "rise_split_10_20",
+   "tests": "one 30 C half cycle split 10:20 by levels",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2
+    ],
+    "y": [
+     50,
+     60,
+     80
+    ]
+   },
+   "windows": [
+    [
+     "g1",
+     0,
+     1,
+     "goal"
+    ],
+    [
+     "g2",
+     1,
+     2,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 4.5,
+    "allocated": {
+     "g1": 1.5,
+     "g2": 3.0
+    },
+    "residual": 0,
+    "independent_all": 2.5,
+    "independent_goals": 2.5
+   },
+   "derivation": "0.5*(30/10)^2 = 4.5; levels 50..60 first crossed in g1, 60..80 in g2"
+  },
+  {
+   "id": "split_rise_floor0",
+   "tests": "reset loss of splitting a monotone leg (no floor)",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 0.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2
+    ],
+    "y": [
+     50,
+     60,
+     70
+    ]
+   },
+   "windows": [
+    [
+     "goal1",
+     0,
+     1,
+     "goal"
+    ],
+    [
+     "goal2",
+     1,
+     2,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 2,
+    "independent_all": 1,
+    "independent_goals": 1,
+    "reset": 1,
+    "omitted": 0,
+    "allocated": {
+     "goal1": 1,
+     "goal2": 1
+    },
+    "residual": 0
+   },
+   "derivation": ""
+  },
+  {
+   "id": "rise_with_pause",
+   "tests": "omitted interval: the second piece is a pause",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 0.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2
+    ],
+    "y": [
+     50,
+     60,
+     70
+    ]
+   },
+   "windows": [
+    [
+     "goal1",
+     0,
+     1,
+     "goal"
+    ],
+    [
+     "pause",
+     1,
+     2,
+     "pause"
+    ]
+   ],
+   "expect": {
+    "continuous": 2,
+    "independent_all": 1,
+    "independent_goals": 0.5,
+    "reset": 1,
+    "omitted": 0.5,
+    "allocated": {
+     "goal1": 1,
+     "pause": 1
+    },
+    "residual_goals_excluded": 1
+   },
+   "derivation": ""
+  },
+  {
+   "id": "floor_after_split",
+   "tests": "pieces below the floor vanish when counted alone",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2
+    ],
+    "y": [
+     50,
+     54,
+     58
+    ]
+   },
+   "windows": [
+    [
+     "goal1",
+     0,
+     1,
+     "goal"
+    ],
+    [
+     "goal2",
+     1,
+     2,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 0.32,
+    "independent_all": 0,
+    "independent_goals": 0,
+    "reset": 0.32,
+    "omitted": 0,
+    "allocated": {
+     "goal1": 0.16,
+     "goal2": 0.16
+    },
+    "residual": 0
+   },
+   "derivation": ""
+  },
+  {
+   "id": "nested_cycle",
+   "tests": "full cycle nested in a falling leg; clipped return leg",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "y": [
+     50,
+     80,
+     60,
+     70,
+     50
+    ]
+   },
+   "windows": [
+    [
+     "A",
+     0,
+     2,
+     "goal"
+    ],
+    [
+     "B",
+     2,
+     4,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 10.0,
+    "allocated": {
+     "A": 7.5,
+     "B": 2.5
+    },
+    "residual": 0
+   },
+   "derivation": "full cycle 60-70 (weight 1) lies in B; half 50->80 (4.5) in A; residue half 80->50 (4.5): levels 80..60 first in A (2/3), 60..50 in B (1/3)"
+  },
+  {
+   "id": "cross_gap",
+   "tests": "a gap splits the trace; nothing is bridged",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     8,
+     9
+    ],
+    "y": [
+     50,
+     60,
+     90,
+     80
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     9,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 1.0,
+    "allocated": {
+     "g": 1.0
+    },
+    "residual": 0,
+    "stretches": 2
+   },
+   "derivation": ""
+  },
+  {
+   "id": "gap_rule_boundary",
+   "tests": "separation of exactly gap_s is observed; above is a gap",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     2,
+     4
+    ],
+    "y": [
+     50,
+     70,
+     50
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     4,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "stretches": 1,
+    "observed_s": 4
+   },
+   "derivation": ""
+  },
+  {
+   "id": "residual_outside_goals",
+   "tests": "a swing in unlabelled time stays in the residual",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "y": [
+     50,
+     50,
+     70,
+     50,
+     50
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     1,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "continuous": 4.0,
+    "allocated": {
+     "g": 0
+    },
+    "residual": 4.0
+   },
+   "derivation": ""
+  },
+  {
+   "id": "exposure_constant",
+   "tests": "constant temperature: exposure = duration x (a(T) - a(Tb))",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 20.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     10
+    ],
+    "y": [
+     70,
+     70
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     10,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "exposure": 33.81079950381029
+   },
+   "derivation": "Arrhenius weight a(T)=exp(Ea/kB (1/T0 - 1/(T+273.15))), trapezoid"
+  },
+  {
+   "id": "exposure_at_baseline",
+   "tests": "trace at the baseline gives zero exposure",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2
+    ],
+    "y": [
+     49.3,
+     49.3,
+     49.3
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     2,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "exposure": 0.0
+   },
+   "derivation": ""
+  },
+  {
+   "id": "exposure_positive_part",
+   "tests": "clip at nodes, then trapezoid",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1
+    ],
+    "y": [
+     39.3,
+     59.3
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     1,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "exposure": 0.2746121878610013,
+    "exposure_positive": 0.5366555063688014
+   },
+   "derivation": ""
+  },
+  {
+   "id": "threshold_linear",
+   "tests": "time above 85 C and first crossing, linear between samples",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 20.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     10
+    ],
+    "y": [
+     80,
+     90
+    ]
+   },
+   "windows": [
+    [
+     "g",
+     0,
+     10,
+     "goal"
+    ]
+   ],
+   "expect": {
+    "above_s": {
+     "85": 5.0
+    },
+    "first_crossing": {
+     "85": {
+      "status": "observed",
+      "time_s": 5.0
+     },
+     "92": {
+      "status": "no_hit"
+     }
+    }
+   },
+   "derivation": ""
+  },
+  {
+   "id": "overlap_union",
+   "tests": "overlapping windows cover their union once",
+   "params": {
+    "R0_c": 10.0,
+    "m": 2.0,
+    "range_floor_c": 5.0,
+    "gap_s": 2.0,
+    "ea_ev": 0.7,
+    "t0_k": 323.15,
+    "baseline_c": 49.3,
+    "residue": "half cycles",
+    "ownership": "interval midpoint, half open windows, highest priority then first listed"
+   },
+   "trace": {
+    "t": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6
+    ],
+    "y": [
+     60,
+     60,
+     60,
+     60,
+     60,
+     60,
+     60
+    ]
+   },
+   "windows": [
+    [
+     "c1",
+     0,
+     4,
+     "call"
+    ],
+    [
+     "c2",
+     3,
+     6,
+     "call"
+    ]
+   ],
+   "expect": {
+    "owned_s_total": 6.0
+   },
+   "derivation": ""
+  }
+ ],
+ "aggregate_cases": [
+  {
+   "id": "pool_zero_success",
+   "tests": "ratio of totals with a zero success session",
+   "sessions": [
+    {
+     "duration_s": 600,
+     "judged": 2,
+     "successes": 0,
+     "exposure": 30,
+     "cycling": 2
+    },
+    {
+     "duration_s": 1200,
+     "judged": 3,
+     "successes": 2,
+     "exposure": 60,
+     "cycling": 4
+    }
+   ],
+   "expect": {
+    "session_0_tesg": null,
+    "pooled_tesg": 45,
+    "pooled_tcsg": 3,
+    "successes_per_hour": 4,
+    "success_rate": 0.4
+   }
+  },
+  {
+   "id": "correctness_break_even",
+   "tests": "Proposition 2 margin and break even success rate",
+   "inputs": {
+    "c_a": 6,
+    "s_a": 0.9,
+    "c_b": 5,
+    "s_b": 0.6
+   },
+   "expect": {
+    "per_success_a": 6.666666666666666,
+    "per_success_b": 8.333333333333334,
+    "break_even_s_a": 0.72,
+    "margin": 0.9000000000000004
+   }
+  },
+  {
+   "id": "pause_margin",
+   "tests": "Proposition 3 margin, retained fractions",
+   "inputs": {
+    "r1": 120,
+    "q1": 12,
+    "r2": 75,
+    "q2": 6
+   },
+   "expect": {
+    "per_success_1": 10,
+    "per_success_2": 12.5,
+    "margin": -180,
+    "q": 0.5,
+    "b": 0.625
+   }
+  }
+ ],
+ "properties": [
+  {
+   "id": "conservation",
+   "statement": "sum of allocated cycling over all owners (residual included) equals continuous cycling",
+   "tolerance": "1e-9 relative"
+  },
+  {
+   "id": "shares_sum_to_one",
+   "statement": "each counted cycle's shares over owners sum to 1",
+   "tolerance": "1e-12 absolute"
+  },
+  {
+   "id": "nonnegative",
+   "statement": "every allocation is >= 0",
+   "tolerance": "-1e-12"
+  },
+  {
+   "id": "merge_additivity",
+   "statement": "merging two adjacent windows gives the sum of their allocations and exposures",
+   "tolerance": "1e-9 relative"
+  },
+  {
+   "id": "identity",
+   "statement": "a single window covering the whole trace receives all cycling and equals its independent count",
+   "tolerance": "1e-12 relative"
+  },
+  {
+   "id": "time_shift",
+   "statement": "shifting all times and windows by a constant changes nothing",
+   "tolerance": "1e-9 relative"
+  },
+  {
+   "id": "decomposition",
+   "statement": "continuous - goals alone = (continuous - all pieces alone) + (pieces outside goals alone)",
+   "tolerance": "1e-9 relative"
+  },
+  {
+   "id": "no_bridge",
+   "statement": "no cycle and no exposure spans a gap longer than gap_s",
+   "tolerance": "exact"
+  },
+  {
+   "id": "split_ratio",
+   "statement": "splitting a monotone half cycle into k equal pieces above the floor multiplies its weight by k^(1-m)",
+   "tolerance": "1e-12 relative"
+  }
+ ]
+}
