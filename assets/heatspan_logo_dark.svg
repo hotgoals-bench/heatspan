@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 400" width="1400" height="400">
+  <defs>
+    <linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#f6c443"/><stop offset="0.5" stop-color="#f27a2b"/><stop offset="1" stop-color="#e0303a"/>
+    </linearGradient>
+    <linearGradient id="bg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#141a22"/><stop offset="1" stop-color="#0b0f14"/></linearGradient>
+  </defs>
+  <g transform="translate(24,24) scale(0.6875)">
+    <rect x="16" y="16" width="480" height="480" rx="104" fill="url(#bg)"/>
+    <g stroke="#3a4452" stroke-width="6" stroke-dasharray="14 12" stroke-linecap="round">
+      <line x1="196" y1="150" x2="196" y2="402"/><line x1="316" y1="150" x2="316" y2="402"/>
+    </g>
+    <path d="M96 118 Q256 52 416 118" fill="none" stroke="#e8edf2" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="96" cy="118" r="11" fill="#e8edf2"/><circle cx="416" cy="118" r="11" fill="#e8edf2"/>
+    <path d="M84 372 C130 372 150 300 196 252 S270 168 300 196 S330 272 352 300 S396 360 428 360"
+          fill="none" stroke="url(#heat)" stroke-width="22" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+  <text x="400" y="232" font-family="Inter, Helvetica, Arial, sans-serif" font-size="150" font-weight="700" fill="#eef1f4">Heat<tspan fill="#e0303a">Span</tspan></text>
+  <text x="404" y="300" font-family="Inter, Helvetica, Arial, sans-serif" font-size="38" fill="#9aa4b1">thermal accounting for windows of work</text>
+</svg>

@@ -1,4 +1,4 @@
-# HeatSpan
+<p align="center"><img src="assets/heatspan_logo.png" alt="HeatSpan" width="560"></p>
 
 Thermal accounting for windows of work. Give it a temperature log and a list of what ran when (jobs, requests, attempts, pauses); it tells you what heat each window cost, shares continuous heating and cooling swings among windows without losing or double counting any, and reports cost per successful unit of work and throughput. Every result is checked against accounting laws and carries the method ids and a parameter hash.
 
