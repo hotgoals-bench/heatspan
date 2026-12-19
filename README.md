@@ -125,8 +125,23 @@ Each law reports holds, fails, not applicable or unevaluable. A missing trace is
 - Property tests on random traces: conservation, merge additivity, time shift invariance, one window gets everything.
 - `conformance/`: 17 reference cases with hand derived answers, 9 properties and tolerances, for implementations in any language.
 
+| Platform | Python | numpy | Tests | Conformance | 4 h account |
+|---|---|---|---|---|---|
+| GB10 accelerator system, Linux aarch64 | 3.12.3 | 2.5.5 | 101 passed | 17 of 17 | 0.090 s |
+| second GB10 system, Linux aarch64 | 3.12.3 | 2.5.5 | 101 passed | 17 of 17 | 0.088 s |
+| x86 laptop, Linux x86_64 | 3.13.7 | 2.5.5 | 101 passed | 17 of 17 | 0.115 s |
+| Apple silicon, macOS arm64 | 3.14.6 | 2.5.5 | 101 passed | 17 of 17 | 0.075 s |
+
+All four on the same commit; also installed and used with numpy 1.26.4.
+
+## Documentation
+- [docs/TUTORIAL.md](docs/TUTORIAL.md): from two CSV files to per job costs, explanations, comparisons and decisions
+- [docs/SCIENCE.md](docs/SCIENCE.md): every definition, the identities and their proofs, decision tests, limits
+- [docs/DEVELOPER.md](docs/DEVELOPER.md): architecture, invariants, extending, testing, releasing
+- [conformance/README.md](conformance/README.md): reference cases for implementations in other languages
+
 ## Performance (one core)
-A 4 hour log at 1 s with 7 zones builds in about 0.07 s and accounts 134 windows in about 0.11 s; 500 half hour sessions take about 5 s. Peak memory for a 4 hour account is about 5 MB. Run `python3 scripts/bench.py` on your machine.
+A 4 hour log at 1 s with 7 zones builds in 0.04 to 0.05 s and accounts 134 windows in 0.08 to 0.12 s; 500 half hour sessions take 4 to 6 s; peak memory about 5 MB (table above). Run `python3 scripts/bench.py` on your machine.
 
 ## Portable bundles
 `heatspan.io.write_bundle` writes sessions as CSV with a manifest of file hashes, parameters, library and environment versions; `heatspan validate --bundle` checks the hashes and replays the stored results.

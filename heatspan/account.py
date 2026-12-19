@@ -366,7 +366,7 @@ def explain(trace: Trace, windows: Sequence[Window], window_id: str, policy: Opt
                 continue
             legs = [{"from_s": float(trace.t[l.i0]), "to_s": float(trace.t[l.i1]), "lo_c": l.lo, "hi_c": l.hi,
                      "from_c": float(trace.y[l.i0]), "to_c": float(trace.y[l.i1])} for l in c.legs]
-            others = {part.label(o): round(v, 6) for o, v in sh.items() if o != idx}
+            others = {part.label(o): round(float(v), 6) for o, v in sh.items() if o != idx}
             items.append({"cycle": ci, "stretch": c.stretch, "range_c": c.range_c, "n": c.n, "weight": c.weight,
                           "share_here": f, "weight_here": c.weight * f, "legs": legs, "other_owners": others,
                           "crosses_boundary": bool(others)})
