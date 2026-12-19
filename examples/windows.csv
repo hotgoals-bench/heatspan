@@ -1,0 +1,4 @@
+id,start_s,end_s,kind,success
+job1,0,200,goal,1
+rest,200,330,pause,
+job2,330,600,goal,0
