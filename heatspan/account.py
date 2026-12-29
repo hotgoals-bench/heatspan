@@ -131,6 +131,34 @@ def _close(a, b, p: Params):
     return abs(a - b) <= max(p.abs_tol, p.rel_tol * s)
 
 
+def start_index(trace: Trace, w: Window) -> Optional[int]:
+    """Index of the trace point that gives a window its start temperature, or None without readings.
+
+    v2 (signature.start_at_or_before.v2): the latest trace point at or before the window start, when the start lies
+    in an observed interval (or on a point); with trace.fresh_in_cell_hottest_zone.v2 that point is the latest
+    reading at or before the start on the grid. A start inside a gap, or before the first point, falls back to the
+    first point inside the window. v1 (signature.start_first_inside.v1, release 1.2.0): the first point inside."""
+    t = trace.t
+    inside = np.where((t >= w.start) & (t <= w.end))[0]
+    first = int(inside[0]) if len(inside) else None
+    if trace.params.start_rule == "first_inside":
+        return first
+    j = int(np.searchsorted(t, w.start, side="right")) - 1
+    if j >= 0 and (t[j] == w.start or (j + 1 < len(t) and t[j + 1] - t[j] <= trace.params.gap_split_s)):
+        return j
+    return first
+
+
+def signature_mask(trace: Trace, w: Window) -> np.ndarray:
+    """Points the signature reads: the start point and every point inside the closed window."""
+    sm = (trace.t >= w.start) & (trace.t <= w.end)
+    j = start_index(trace, w)
+    if j is not None:
+        sm = sm.copy()
+        sm[j] = True
+    return sm
+
+
 def _signature(trace: Trace, w: Window, sm) -> Dict:
     p = trace.params
     t, y = trace.t[sm], trace.y[sm]
@@ -146,7 +174,7 @@ def _signature(trace: Trace, w: Window, sm) -> Dict:
             rate = float(np.max((y[j] - y)[ok]) / win)
     after = (trace.t > w.end) & (trace.t <= w.end + p.recovery_s)
     rec = float(y[-1] - trace.y[after].min()) if after.any() else None
-    return dict(rise_c=float(y.max() - y[0]), heat_rate_c_s=rate, time_to_peak_s=float(t[k] - w.start),
+    return dict(rise_c=float(y.max() - y[0]), heat_rate_c_s=rate, time_to_peak_s=max(0.0, float(t[k] - w.start)),
                 recovery_fall_c=rec)
 
 
@@ -181,7 +209,8 @@ def account(trace: Trace, windows: Sequence[Window], session: Optional[tuple] = 
         m = w.contains(mid) & valid_iv
         cov = coverage(part, w)
         sm = (t >= w.start) & (t <= w.end)          # the window's own readings, both ends included
-        ys = y[sm]
+        ss = signature_mask(trace, w)               # plus the start point (start rule in params.start_rule)
+        ys = y[ss]
         reason = ""
         if not sm.any():
             reason = "no_valid_samples"
@@ -199,7 +228,7 @@ def account(trace: Trace, windows: Sequence[Window], session: Optional[tuple] = 
             cycling_owned_pieces=pieces.get(oi, 0.0) if oi is not None else 0.0,
             cycling_allocated=alloc.window(oi) if oi is not None else 0.0,
             owned_s=float(dts[part.owner == oi].sum()) if (oi is not None and len(t) > 1) else 0.0,
-            reason=reason, **_signature(trace, w, sm)))
+            reason=reason, **_signature(trace, w, ss)))
 
     goals = [w for w in windows if w.kind == "goal"]
     goal_own = {own_idx[id(w)] for w in goals if id(w) in own_idx}
@@ -250,7 +279,7 @@ def account(trace: Trace, windows: Sequence[Window], session: Optional[tuple] = 
             reasons["zones"] = "%.0f s with an expected zone missing: the hottest available reading may miss the hottest point" % deg_s
 
     acc = Account(
-        params_hash=p.hash, methods=dict(METHODS), version=__version__, policy=policy, view=view,
+        params_hash=p.hash, methods=p.methods, version=__version__, policy=policy, view=view,
         session_start=a, session_end=b, duration_s=D, observed_s=trace.observed_s,
         n_goals=len(goals), n_judged=n_judged, n_success=n_succ, n_unscored=n_unscored,
         exposure=x_tot, exposure_pos=xp_tot, above_s={k: float(v.sum()) for k, v in above.items()},
@@ -376,7 +405,7 @@ def explain(trace: Trace, windows: Sequence[Window], window_id: str, policy: Opt
             "allocated": total_here, "counted_alone": count_window(trace, w.start, w.end),
             "coverage": coverage(part, w), "cycles": items[:top], "n_cycles": len(items),
             "cross_boundary_weight": float(sum(d["weight_here"] for d in items if d["crosses_boundary"])),
-            "params_hash": p.hash, "methods": dict(METHODS),
+            "params_hash": p.hash, "methods": p.methods,
             "note": "" if idx is not None else "kind %r is not in the view %s, so it owns no time; use view=" % (w.kind, view)}
 
 

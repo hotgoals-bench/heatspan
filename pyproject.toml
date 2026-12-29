@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "heatspan"
-version = "1.2.0"
+version = "1.2.1"
 description = "Thermal accounting for windows of work: exposure, rainflow cycling, conserving allocation, cost per successful unit"
 requires-python = ">=3.9"
 dependencies = ["numpy>=1.21"]

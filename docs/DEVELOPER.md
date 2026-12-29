@@ -12,8 +12,9 @@
 | Module | Role |
 |---|---|
 | `params.py` | `Params` (frozen), `METHODS` registry, priorities, canonical JSON and SHA256 hash, `REFERENCE` profile |
-| `trace.py` | `Trace`, `from_arrays`, `from_zones` (fresh in cell hottest zone), `with_boundaries` (interpolated edges) |
-| `windows.py` | `Window`, `partition` (midpoint priority ownership), `coverage`, owner codes `RESIDUAL`, `GAP` |
+| `trace.py` | `Trace`, `from_arrays`, `from_zones` (fresh in cell hottest zone, stamped at the cell end), `with_boundaries` (interpolated edges) |
+| `signature.py` | `goal_signature`: every per goal entry in one call (start, peak, rise, heating rate, threshold time, TEG with Z and V, TCG isolated and allocated, N_C, largest swing, coverage, recovery) |
+| `windows.py` | `Window`, `partition` (midpoint priority ownership), `coverage` (clipped, v2), owner codes `RESIDUAL`, `GAP` |
 | `exposure.py` | Arrhenius weight, interval exposure (signed, positive), threshold time, first crossing with status |
 | `cycles.py` | turning points, ASTM E1049 rainflow, weights, legs, allocation policies (level, duration, peak, completion), counts per piece and per window |
 | `account.py` | `account` (one view), `WindowValues`, `Account`, laws, `explain`, `pool`, `pool_totals` |

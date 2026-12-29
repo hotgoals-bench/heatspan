@@ -10,7 +10,8 @@ from typing import Dict, Optional, Tuple
 
 KB_EV_PER_K = 8.617333262e-5
 
-METHODS = {
+# The method ids of release 1.2.0, kept verbatim: a parameter set using every 1.2.0 rule hashes exactly as in 1.2.0.
+METHODS_V120 = {
     "trace": "trace.fresh_in_cell_hottest_zone.v1",
     "exposure": "exposure.arrhenius.v1",
     "threshold": "threshold.linear.v1",
@@ -19,6 +20,25 @@ METHODS = {
     "alloc": "alloc.first_crossing.v1",
     "account": "account.ratio_of_totals.v1",
 }
+
+# Rules that changed in 1.2.1, each selectable for reproduction: (field, value) -> method id.
+RULE_IDS = {
+    "trace": ("trace_stamp", {"end": "trace.fresh_in_cell_hottest_zone.v2", "start": "trace.fresh_in_cell_hottest_zone.v1"}),
+    "coverage": ("coverage_rule", {"clip": "coverage.clip.v2", "midpoint": "coverage.midpoint.v1"}),
+    "start": ("start_rule", {"at_or_before": "signature.start_at_or_before.v2", "first_inside": "signature.start_first_inside.v1"}),
+}
+V120_RULES = {"trace_stamp": "start", "coverage_rule": "midpoint", "start_rule": "first_inside"}
+
+
+def method_ids(params: "Params") -> Dict[str, str]:
+    """Method ids in force for a parameter set."""
+    out = dict(METHODS_V120)
+    for key, (fld, ids) in RULE_IDS.items():
+        v = getattr(params, fld)
+        if v not in ids:
+            raise ValueError("%s must be one of %s, got %r" % (fld, sorted(ids), v))
+        out[key] = ids[v]
+    return out
 
 DEFAULT_PRIORITY = {
     "goal": 100, "attempt": 90, "call": 80, "tool": 75, "phase": 70, "pause": 60,
@@ -55,11 +75,27 @@ class Params:
     rel_tol: float = 1e-9
     abs_tol: float = 1e-9
     priorities: Dict[str, int] = field(default_factory=lambda: dict(DEFAULT_PRIORITY))
+    # rules changed in 1.2.1 (method ids in RULE_IDS); the 1.2.0 rules stay selectable, see PROFILE_V120
+    trace_stamp: str = "end"            # grid cell value stamped at the cell end (v2) or start (v1)
+    coverage_rule: str = "clip"         # observed time clipped to the window (v2) or whole intervals by midpoint (v1)
+    start_rule: str = "at_or_before"    # start = latest trace point at or before the window start (v2) or first inside (v1)
+
+    def __post_init__(self):
+        method_ids(self)                # rejects unknown rule values early
+
+    @property
+    def methods(self) -> Dict[str, str]:
+        return method_ids(self)
 
     def canonical(self) -> str:
         d = asdict(self)
         d["thresholds_c"] = list(d["thresholds_c"])
-        d["methods"] = METHODS
+        if all(d[k] == v for k, v in V120_RULES.items()):
+            for k in V120_RULES:        # every 1.2.0 rule: the 1.2.0 canonical form, so the 1.2.0 hash is reproduced
+                d.pop(k)
+            d["methods"] = METHODS_V120
+        else:
+            d["methods"] = method_ids(self)
         return json.dumps(d, sort_keys=True, separators=(",", ":"))
 
     @property
@@ -78,6 +114,10 @@ class Params:
 
 
 DEFAULT = Params()
+METHODS = method_ids(DEFAULT)           # method ids of the default profile (1.2.1 rules)
 
-# Reference profile: baseline 49.3 C, everything else default.
+# Every rule as in release 1.2.0, for reproducing earlier results (same canonical form and hash as 1.2.0).
+PROFILE_V120 = Params(**V120_RULES)
+
+# Reference profile: baseline 49.3 C, everything else default (1.2.1 rules).
 REFERENCE = Params(baseline_c=49.3)

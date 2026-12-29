@@ -15,7 +15,7 @@ Python 3.9+, numpy only. 101 tests, a language independent conformance suite, an
 
 ## Install
 ```
-pip install "git+https://github.com/hotgoals-bench/heatspan.git@v1.2.0"
+pip install "git+https://github.com/hotgoals-bench/heatspan.git@v1.2.1"
 ```
 From a downloaded archive or a clone:
 ```
@@ -86,7 +86,7 @@ Several zones: `hs.from_zones(times, temps, zones, params, expected_zones=[...])
 ## What it computes
 | Quantity | Definition |
 |---|---|
-| Thermal signature (TSG) | per window: start, peak, end, rise, largest heating rate over 5 s, time to peak, time above each threshold, first crossing with status, recovery fall in the 60 s after the window, coverage |
+| Thermal signature (TSG) | per window: start (latest reading at or before the start), peak of the reference trace, end, rise, largest heating rate over 5 s, time to peak, time above each threshold, first crossing with status, recovery fall and recovery exposure in the 60 s after the window, coverage (observed time clipped to the window). One call gives all of it: `heatspan.goal_signature(trace, windows, params)`, with TEG split into baseline free parts Z and V, TCG isolated and allocated, the number of counted cycles and the largest swing |
 | Exposure (TEG) | integral of a(T) minus a(Tb) over observed time, a(T) = exp(Ea/kB (1/T0 - 1/T)), Ea 0.7 eV, T0 50 C, baseline Tb required; equivalent seconds; signed and positive part |
 | Cycling (TCG) | ASTM E1049 rainflow per uninterrupted stretch, residue as half cycles, weight n (R / 10 C)^2 for ranges of at least 5 C; equivalent cycles |
 | Continuous cycling | the whole log counted once per stretch |

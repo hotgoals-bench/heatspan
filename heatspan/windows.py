@@ -117,12 +117,24 @@ def partition(trace: Trace, windows: Sequence[Window]) -> Partition:
 
 
 def coverage(part: Partition, w: Window) -> Optional[float]:
-    """Observed seconds of intervals whose midpoint lies in w, over the window length. None for empty windows."""
+    """Share of the window that is observed. None for empty windows.
+
+    v2 (coverage.clip.v2, params.coverage_rule="clip"): every observed sample interval is clipped to [start, end]
+    and the clipped seconds are summed, so a window inside one observed interval is fully covered whatever its
+    length. v1 (coverage.midpoint.v1, release 1.2.0): whole intervals whose midpoint lies in the window, which reads
+    up to about one sample interval low on short windows. Coverage only: exposure, threshold time and cycling keep
+    midpoint ownership (partition.midpoint_priority.v1)."""
     if w.length <= 0:
         return None
-    t = part.trace.t
+    tr = part.trace
+    t = tr.t
     if len(t) < 2:
         return 0.0
-    mid = 0.5 * (t[1:] + t[:-1])
-    m = w.contains(mid) & part.trace.interval_valid
-    return float(np.minimum(np.diff(t)[m].sum() / w.length, 1.0))
+    if tr.params.coverage_rule == "midpoint":
+        mid = 0.5 * (t[1:] + t[:-1])
+        m = w.contains(mid) & tr.interval_valid
+        return float(np.minimum(np.diff(t)[m].sum() / w.length, 1.0))
+    lo = np.maximum(t[:-1], w.start)
+    hi = np.minimum(t[1:], w.end)
+    seen = np.where(tr.interval_valid, np.clip(hi - lo, 0.0, None), 0.0)
+    return float(min(seen.sum() / w.length, 1.0))

@@ -140,7 +140,7 @@ def write_bundle(directory, sessions: Dict[str, Tuple[Trace, List[Window]]], par
     man = {"format": BUNDLE_FORMAT, "library": "heatspan", "library_version": __version__,
            "inputs_hash": norm.hexdigest(),
            "environment": {"python": platform.python_version(), "numpy": np.__version__, "machine": platform.machine()},
-           "params": json.loads(params.canonical()), "params_hash": params.hash, "methods": METHODS,
+           "params": json.loads(params.canonical()), "params_hash": params.hash, "methods": params.methods,
            "sessions": sorted(str(s) for s in sessions), "files": files, "meta": meta or {}}
     with open(os.path.join(directory, "manifest.json"), "w") as fh:
         json.dump(man, fh, indent=1, sort_keys=True)

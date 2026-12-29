@@ -98,7 +98,7 @@ def from_arrays(t: Sequence[float], y: Sequence[float], params: Params = DEFAULT
 def from_zones(t: Sequence[float], y: Sequence[float], zone: Sequence, params: Params = DEFAULT,
                valid: Optional[Sequence[bool]] = None, origin: str = "first",
                expected_zones: Optional[Sequence] = None) -> Trace:
-    """Hottest valid zone on a grid (method trace.grid_hottest_zone.v1).
+    """Hottest valid zone on a grid (method trace.fresh_in_cell_hottest_zone.v2; v1 with params.trace_stamp="start").
 
     Long format input: one row per (time, zone, value). Fresh in cell: each grid cell [k g, (k+1) g) (left closed,
     right open) takes, over the zones with a valid reading inside that cell, the maximum of each zone's latest
@@ -106,6 +106,16 @@ def from_zones(t: Sequence[float], y: Sequence[float], zone: Sequence, params: P
     so a run of empty cells longer than gap_split_s becomes a stretch break. Ties go to the lowest zone label.
     meta["missing_zones"][i] lists expected zones without a reading in cell i; meta["degraded"][i] is True when
     any expected zone is missing (the hottest available reading may then miss the hottest point).
+
+    Time stamp. v2 (default, trace_stamp="end") stamps the cell value at the cell end, (k+1) g: the value is a
+    reading taken before that time, so every trace point is the latest reading at or before its own time, and a
+    trace never shows a temperature before it was read. v1 (trace_stamp="start", release 1.2.0) stamped it at the
+    cell start, k g, so a point could show a reading taken up to one grid step after its time stamp.
+
+    What the trace keeps. One value per cell: the hottest zone's latest reading in that cell. Readings earlier in a
+    cell, including a short excursion that ends inside the cell, are not in the trace, so the trace peak (its
+    highest point) can be lower than the highest raw reading. Values derived from the trace (peak, start, exposure,
+    cycling) describe this reference trace, not the raw readings.
     """
     t = np.asarray(t, dtype=float)
     y = np.asarray(y, dtype=float)
@@ -130,7 +140,9 @@ def from_zones(t: Sequence[float], y: Sequence[float], zone: Sequence, params: P
     c2, z2, y2 = c_l[o2], z_l[o2], y_l[o2]
     first = np.concatenate(([True], c2[1:] != c2[:-1]))
     cells, ymax, zmax = c2[first], y2[first], z2[first]
-    tt = cells.astype(float) * g
+    if params.trace_stamp not in ("end", "start"):
+        raise TraceError("trace_stamp must be 'end' or 'start'")
+    tt = (cells + (1 if params.trace_stamp == "end" else 0)).astype(float) * g
     exp = list(expected_zones) if expected_zones is not None else list(zl)
     present = {}
     for c, zz in zip(c_l, z_l):

@@ -138,8 +138,10 @@ def test_hottest_zone_grid():
     y = [50, 60, 55, 70, 65]
     z = ["a", "b", "a", "a", "b"]
     tr = hs.from_zones(t, y, z, origin="none")
-    assert list(tr.t) == [0.0, 1.0]
+    assert list(tr.t) == [1.0, 2.0]             # v2: each cell value stamped at the cell end
     assert list(tr.y) == [60.0, 70.0]           # cell 0: last a = 55, last b = 60; cell 1: a 70, b 65
+    v1 = hs.from_zones(t, y, z, hs.params.PROFILE_V120, origin="none")
+    assert list(v1.t) == [0.0, 1.0] and list(v1.y) == [60.0, 70.0]   # v1 (1.2.0): stamped at the cell start
 
 
 # ---------- decisions ----------
